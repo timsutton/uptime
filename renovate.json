@@ -129,6 +129,13 @@
                 "digest"
             ],
             "automerge": true
+        },
+        {
+            "description": "Update Ruby manually once rules_ruby supports the new runtime",
+            "matchDatasources": [
+                "ruby-version"
+            ],
+            "enabled": false
         }
     ]
 }
