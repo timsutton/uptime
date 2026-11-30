@@ -250,6 +250,8 @@ system_sdk.configure_sdks(exclude_modules = {
     "MacOSX": ["MobileGestaltPrivate"],
     "iPhoneOS": ["MobileGestaltPrivate"],
     "iPhoneSimulator": [
+        # Fails with Xcode 26.3, which the macOS 15 runners use.
+        "AssetsLibrary",
         "CoreAudio_Private",
         "MobileGestaltPrivate",
     ],
