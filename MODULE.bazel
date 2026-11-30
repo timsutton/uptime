@@ -243,6 +243,24 @@ single_version_override(
     ],
 )
 
+# Explicit modules build every SDK module, including these, which don't compile.
+# rules_swift excludes them in its own builds, which doesn't carry over to ours.
+system_sdk = use_extension("@build_bazel_rules_swift//swift:extensions.bzl", "system_sdk")
+system_sdk.configure_sdks(exclude_modules = {
+    "MacOSX": ["MobileGestaltPrivate"],
+    "iPhoneOS": [
+        "AssetsLibrary",
+        "CoreAudio_Private",
+        "MobileGestaltPrivate",
+    ],
+    "iPhoneSimulator": [
+        "AssetsLibrary",
+        "CoreAudio_Private",
+        "MobileGestaltPrivate",
+    ],
+})
+use_repo(system_sdk, "system_sdk")
+
 swift = use_extension("@build_bazel_rules_swift//swift:extensions.bzl", "swift")
 swift.toolchain(
     name = "swift_toolchain",

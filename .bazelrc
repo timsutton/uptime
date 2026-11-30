@@ -42,8 +42,16 @@ build:quiet --ui_event_filters=-info,-stdout,-stderr
 build:quiet --noshow_progress
 build:quiet --noshow_loading_progress
 
-# Keep --config=macos valid even when it doesn't need platform-specific flags.
-build:macos --features=noop-this-is-because-we-have-no-config-flags-to-set-yet-on-macos
+# Build Swift with explicit modules, so each SDK module is its own cacheable
+# action. rules_swift supports this only with Xcode's toolchain, so the configs
+# below that compile with a Linux Swift toolchain turn it off again, as a Mac
+# client applies these macos settings to them too.
+build:macos --features=swift.emit_c_module
+build:macos --host_features=swift.emit_c_module
+build:macos --features=swift.use_c_modules
+build:macos --host_features=swift.use_c_modules
+build:macos --features=swift.use_explicit_swift_module_map
+build:macos --host_features=swift.use_explicit_swift_module_map
 
 # Apply the *:linux and *:macos settings on those hosts without --config.
 common --enable_platform_specific_config
@@ -104,6 +112,13 @@ build:remote_linux --platforms=//tools/platforms:linux_x86_64_remote
 build:remote_linux --extra_execution_platforms=//tools/platforms:linux_x86_64_remote
 build:remote_linux --features=swift.static_stdlib
 build:remote_linux --extra_toolchains=//tools/graalvm:linux_x86_64
+# Explicit modules need Xcode's Swift toolchain (see build:macos).
+build:remote_linux --features=-swift.emit_c_module
+build:remote_linux --host_features=-swift.emit_c_module
+build:remote_linux --features=-swift.use_c_modules
+build:remote_linux --host_features=-swift.use_c_modules
+build:remote_linux --features=-swift.use_explicit_swift_module_map
+build:remote_linux --host_features=-swift.use_explicit_swift_module_map
 # The Linux workers can't run Xcode.
 build:remote_linux --build_tag_filters=-requires-macos
 # One worker with 20 execution slots.
@@ -125,6 +140,13 @@ build:remote_macos_llvm --extra_toolchains=@llvm//toolchain:linux_x86_64_to_maco
 build:remote_macos_llvm --repo_env=BAZEL_NO_APPLE_CPP_TOOLCHAIN=1
 build:remote_macos_llvm --repo_env=BAZEL_MACOS_INCLUDE_SWIFT_SDK=1
 build:remote_macos_llvm --features=-swift.static_stdlib
+# Explicit modules need Xcode's Swift toolchain (see build:macos).
+build:remote_macos_llvm --features=-swift.emit_c_module
+build:remote_macos_llvm --host_features=-swift.emit_c_module
+build:remote_macos_llvm --features=-swift.use_c_modules
+build:remote_macos_llvm --host_features=-swift.use_c_modules
+build:remote_macos_llvm --features=-swift.use_explicit_swift_module_map
+build:remote_macos_llvm --host_features=-swift.use_explicit_swift_module_map
 build:remote_macos_llvm --jobs=20
 
 # Load optional per-user overrides after the shared repository settings.
