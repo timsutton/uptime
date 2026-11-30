@@ -1,5 +1,4 @@
 load("@rules_python//python:py_binary.bzl", "py_binary")
-load(":compiler_inputs.bzl", "compiler_inputs")
 
 exports_files(["sdk.bzl"])
 
@@ -17,12 +16,5 @@ exports_files([
 py_binary(
     name = "module_plan",
     srcs = ["module_plan.py"],
-    visibility = ["//visibility:public"],
-)
-
-compiler_inputs(
-    name = "compiler_inputs",
-    srcs = ["@swift_toolchain_ubuntu22.04//:swift_sdk_compiler_inputs"],
-    tags = ["manual"],
     visibility = ["//visibility:public"],
 )
