@@ -14,6 +14,15 @@ load("@platforms//host:constraints.bzl", "HOST_CONSTRAINTS")
 # --config=remote_linux, whose workers run Linux, filters these out by tag.
 MACOS_HOST_ONLY = [] if "@platforms//os:osx" in HOST_CONSTRAINTS else ["@platforms//:incompatible"]
 
+BUNDLE_ID = "ca.macops.uptime"
+
+MINIMUM_OS = "18.0"
+
+LINUX_WORKER = [
+    "@platforms//cpu:x86_64",
+    "@platforms//os:linux",
+]
+
 swift_library(
     name = "app_lib",
     srcs = ["UptimeApp.swift"],
@@ -23,11 +32,73 @@ swift_library(
 
 ios_application(
     name = "app",
-    bundle_id = "ca.macops.uptime",
+    bundle_id = BUNDLE_ID,
     families = ["iphone"],
     infoplists = ["Info.plist"],
-    minimum_os_version = "18.0",
+    minimum_os_version = MINIMUM_OS,
     tags = ["requires-macos"],
     target_compatible_with = MACOS_HOST_ONLY,
     deps = [":app_lib"],
+)
+
+# Compile the same app entry point with Swift.org's Linux compiler, using
+# the simulator SDK's textual Swift interfaces and Objective-C headers.
+genrule(
+    name = "simulator_object",
+    srcs = [
+        "UptimeApp.swift",
+        "//tools/swift:macos_swift_resources",
+        "@ios_simulator_sdk//:files",
+        "@ios_simulator_sdk//:sdk/SDKSettings.json",
+    ],
+    outs = ["UptimeApp.o"],
+    cmd = """
+        sdk=$$(dirname "$(location @ios_simulator_sdk//:sdk/SDKSettings.json)")
+        $(location @swift_toolchain_ubuntu22.04//:usr/bin/swiftc) \\
+            -parse-as-library -target arm64-apple-ios%s-simulator -sdk "$$sdk" \\
+            -resource-dir "$(location //tools/swift:macos_swift_resources)" \\
+            -I "$$sdk/usr/lib/swift/shims" -module-cache-path "$(@D)/module-cache" \\
+            -c $(location UptimeApp.swift) -o "$@"
+    """ % MINIMUM_OS,
+    exec_compatible_with = LINUX_WORKER,
+    tags = ["manual"],
+    tools = [
+        "@swift_toolchain_ubuntu22.04//:swift_sdk_compiler_inputs",
+        "@swift_toolchain_ubuntu22.04//:usr/bin/swiftc",
+    ],
+)
+
+genrule(
+    name = "simulator_executable",
+    srcs = [
+        ":simulator_object",
+        "@ios_simulator_sdk//:files",
+        "@ios_simulator_sdk//:libclang_rt.iossim.a",
+        "@ios_simulator_sdk//:sdk/SDKSettings.json",
+        "@ios_simulator_sdk//:version.txt",
+    ],
+    outs = ["Uptime"],
+    cmd = """
+        sdk=$$(dirname "$(location @ios_simulator_sdk//:sdk/SDKSettings.json)")
+        $(location @ios_linux_llvm//:bin/ld64.lld) -arch arm64 \\
+            -platform_version ios-simulator %s "$$(cat $(location @ios_simulator_sdk//:version.txt))" \\
+            -syslibroot "$$sdk" -L"$$sdk/usr/lib/swift" -lswiftCore -lSystem \\
+            $(location :simulator_object) $(location @ios_simulator_sdk//:libclang_rt.iossim.a) -o "$@"
+    """ % MINIMUM_OS,
+    exec_compatible_with = LINUX_WORKER,
+    tags = ["manual"],
+    tools = ["@ios_linux_llvm//:bin/ld64.lld"],
+)
+
+genrule(
+    name = "simulator_app",
+    srcs = [
+        ":simulator_executable",
+        "Info.plist",
+    ],
+    outs = ["Uptime.app.zip"],
+    cmd = "$(location //tools/ios:bundle) $(location :simulator_executable) $(location Info.plist) %s %s $@" % (BUNDLE_ID, MINIMUM_OS),
+    exec_compatible_with = LINUX_WORKER,
+    tags = ["manual"],
+    tools = ["//tools/ios:bundle"],
 )

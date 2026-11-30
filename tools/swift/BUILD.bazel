@@ -48,6 +48,7 @@ swift_tools(
 # Swift's Clang importer looks for built-in headers under <resource-dir>/clang.
 copy_to_directory(
     name = "macos_swift_resources",
+    visibility = ["//src/ios:__pkg__"],
     srcs = ["@swift_toolchain_ubuntu22.04//:clang_resource_headers"],
     include_external_repositories = ["*"],
     replace_prefixes = {"usr/lib/clang/*": "clang"},
