@@ -14,7 +14,17 @@ bazel build --config=remote_macos_llvm --remote_download_outputs=toplevel \
 
 Hermetic LLVM supplies Clang and the macOS SDK, and the Swift.org Linux toolchain supplies `swiftc`. The standard iOS application target uses Xcode through `--config=remote_macos`.
 
-## Building the iOS Simulator app on Linux workers
+## Building the iOS Simulator app
+
+Use the same target for local and remote builds. On a Mac, the default build
+uses local Xcode and produces `bazel-bin/src/ios/app.ipa`.
+
+```sh
+bazel build //src/ios:simulator_app
+```
+
+With `--config=remote_linux`, the target selects the Linux cross-build and
+produces `bazel-bin/src/ios/Uptime.app.zip`.
 
 From a client with Xcode's iPhoneSimulator SDK and Clang simulator runtime,
 build the arm64 SwiftUI app with Bazel. The compile, link, and bundle actions
@@ -29,7 +39,7 @@ bazel build --config=remote_linux --remote_download_outputs=toplevel \
 
 To build just the Swift object or the Mach-O executable, select
 `//src/ios:simulator_object` or `//src/ios:simulator_executable`.
-To install the app on a booted arm64 iOS Simulator on a Mac:
+To install the Linux-built app on a booted arm64 iOS Simulator on a Mac:
 
 ```sh
 unzip -o bazel-bin/src/ios/Uptime.app.zip -d /tmp/uptime-simulator

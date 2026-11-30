@@ -91,7 +91,7 @@ genrule(
 )
 
 genrule(
-    name = "simulator_app",
+    name = "linux_simulator_app",
     srcs = [
         ":simulator_executable",
         "Info.plist",
@@ -101,4 +101,18 @@ genrule(
     exec_compatible_with = LINUX_WORKER,
     tags = ["manual"],
     tools = ["//tools/ios:bundle"],
+)
+
+config_setting(
+    name = "remote_linux_platform",
+    values = {"platforms": "//tools/platforms:linux_x86_64_remote"},
+)
+
+alias(
+    name = "simulator_app",
+    actual = select({
+        ":remote_linux_platform": ":linux_simulator_app",
+        "//conditions:default": ":app",
+    }),
+    tags = ["manual"],
 )
