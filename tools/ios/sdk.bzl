@@ -3,7 +3,6 @@
 _IMPORTS = Label("//tools/ios:sdk_imports.swift")
 MINIMUM_IOS_VERSION = "18.0"
 
-
 def _artifact(module):
     kind, name = module.items()[0]
     return name + {"clang": ".pcm", "swift": ".swiftmodule"}[kind]
