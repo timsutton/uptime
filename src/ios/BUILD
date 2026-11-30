@@ -80,14 +80,14 @@ genrule(
     outs = ["Uptime"],
     cmd = """
         sdk=$$(dirname "$(location @ios_simulator_sdk//:sdk/SDKSettings.json)")
-        $(location @ios_linux_llvm//:bin/ld64.lld) -arch arm64 \\
+        $(location @llvm//tools:ld64.lld) -arch arm64 \\
             -platform_version ios-simulator %s "$$(cat $(location @ios_simulator_sdk//:version.txt))" \\
             -syslibroot "$$sdk" -L"$$sdk/usr/lib/swift" -lswiftCore -lSystem \\
             $(location :simulator_object) $(location @ios_simulator_sdk//:libclang_rt.iossim.a) -o "$@"
     """ % MINIMUM_OS,
     exec_compatible_with = LINUX_WORKER,
     tags = ["manual"],
-    tools = ["@ios_linux_llvm//:bin/ld64.lld"],
+    tools = ["@llvm//tools:ld64.lld"],
 )
 
 genrule(

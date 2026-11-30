@@ -11,6 +11,7 @@ def _simulator_sdk_impl(ctx):
     ctx.file("version.txt", settings["Version"] + "\n")
 
     clang = ctx.path(developer_dir).get_child("Toolchains/XcodeDefault.xctoolchain/usr/lib/clang")
+
     # Xcode exposes the same Clang resources under major and full version names.
     runtimes = {}
     for entry in clang.readdir():
