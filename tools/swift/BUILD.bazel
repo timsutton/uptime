@@ -26,7 +26,7 @@ swift_toolchain(
     features = ["swift.no_embed_debug_module"],
     os = "macos",
     # Keep in sync with the Swift download in MODULE.bazel.
-    parsed_version = "6.4.1",
+    parsed_version = "6.4.3",
     swift_resource_dir = ":macos_swift_resources",
     swift_tools = ":linux_swift_tools",
     tags = ["manual"],
