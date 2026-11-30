@@ -1,6 +1,6 @@
 --- a/dotnet/repositories.bzl
 +++ b/dotnet/repositories.bzl
-@@ -44,6 +44,7 @@
+@@ -55,6 +55,7 @@
      }}),
      data = glob([
          "host/**/*",
