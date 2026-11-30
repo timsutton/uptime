@@ -7,3 +7,11 @@ py_binary(
     srcs = ["bundle.py"],
     visibility = ["//src/ios:__pkg__"],
 )
+
+exports_files(["sdk_imports.swift", "explicit_modules.bzl"])
+
+py_binary(
+    name = "module_plan",
+    srcs = ["module_plan.py"],
+    visibility = ["//visibility:public"],
+)

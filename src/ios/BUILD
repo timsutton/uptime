@@ -1,6 +1,7 @@
 load("@build_bazel_rules_apple//apple:ios.bzl", "ios_application")
 load("@build_bazel_rules_swift//swift:swift.bzl", "swift_library")
 load("@platforms//host:constraints.bzl", "HOST_CONSTRAINTS")
+load("//tools/ios:sdk.bzl", MINIMUM_OS = "MINIMUM_IOS_VERSION")
 
 # A minimal iOS app that displays uptime. Run it in the simulator with:
 #   bazel run //src/ios:app
@@ -15,8 +16,6 @@ load("@platforms//host:constraints.bzl", "HOST_CONSTRAINTS")
 MACOS_HOST_ONLY = [] if "@platforms//os:osx" in HOST_CONSTRAINTS else ["@platforms//:incompatible"]
 
 BUNDLE_ID = "ca.macops.uptime"
-
-MINIMUM_OS = "18.0"
 
 LINUX_WORKER = [
     "@platforms//cpu:x86_64",
@@ -47,6 +46,8 @@ genrule(
     name = "simulator_object",
     srcs = [
         "UptimeApp.swift",
+        "@ios_simulator_sdk//:modules",
+        "@ios_simulator_sdk//:module_map",
         "//tools/swift:macos_swift_resources",
         "@ios_simulator_sdk//:files",
         "@ios_simulator_sdk//:sdk/SDKSettings.json",
@@ -57,13 +58,15 @@ genrule(
         $(location @swift_toolchain_ubuntu22.04//:usr/bin/swiftc) \\
             -parse-as-library -target arm64-apple-ios%s-simulator -sdk "$$sdk" \\
             -resource-dir "$(location //tools/swift:macos_swift_resources)" \\
-            -I "$$sdk/usr/lib/swift/shims" -module-cache-path "$(@D)/module-cache" \\
+            -I "$$sdk/usr/lib/swift/shims" \\
+            -Xfrontend -disable-implicit-swift-modules -Xcc -fno-implicit-modules \\
+            -Xfrontend -explicit-swift-module-map-file -Xfrontend "$(location @ios_simulator_sdk//:module_map)" \\
             -c $(location UptimeApp.swift) -o "$@"
     """ % MINIMUM_OS,
     exec_compatible_with = LINUX_WORKER,
     tags = ["manual"],
     tools = [
-        "@swift_toolchain_ubuntu22.04//:swift_sdk_compiler_inputs",
+        "@swift_toolchain_ubuntu22.04//:simulator_compiler_inputs",
         "@swift_toolchain_ubuntu22.04//:usr/bin/swiftc",
     ],
 )

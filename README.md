@@ -37,6 +37,13 @@ bazel build --config=remote_linux --remote_download_outputs=toplevel \
   --repo_env=IOS_DEVELOPER_DIR="$(xcode-select -p)" //src/ios:simulator_app
 ```
 
+The SDK imports in `tools/ios/sdk_imports.swift` form a separate Bazel dependency.
+The client scans them when configuring the repository. The Linux Swift compiler
+scans them for its own frontend arguments, then Bazel builds each Clang PCM
+and Swift module in a separate remote action. Editing the app source reuses
+these outputs. Add new direct SDK imports to the imports file when the app
+needs another framework.
+
 To build just the Swift object or the Mach-O executable, select
 `//src/ios:simulator_object` or `//src/ios:simulator_executable`.
 To install the Linux-built app on a booted arm64 iOS Simulator on a Mac:
