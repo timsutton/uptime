@@ -48,13 +48,13 @@ def main():
         arguments = []
         if command[0] != "-frontend":
             raise ValueError(f"Unexpected Swift scanner command for {name}")
-        # Each remote action may run in a different directory. This is
-        # rules_swift's relocatable PCM configuration, minus
-        # -fmodule-file-home-is-cwd (see RELOCATABLE_ENV).
+        # Match rules_swift's relocatable PCM configuration. Each remote
+        # action has a different working directory.
         if name.endswith(".pcm"):
             for flag in [
                 "-working-directory",
                 ".",
+                "-fmodule-file-home-is-cwd",
                 "-fno-modules-check-relocated",
                 "-fmodules-hash-content",
                 "-fmodules-embed-all-files",

@@ -63,7 +63,7 @@ genrule(
     outs = ["UptimeApp.o"],
     cmd = """
         sdk=$$(dirname "$(location @ios_simulator_sdk//:sdk/SDKSettings.json)")
-        PWD=/proc/self/cwd $(location @swift_toolchain_ubuntu22.04//:usr/bin/swiftc) \\
+        $(location @swift_toolchain_ubuntu22.04//:usr/bin/swiftc) \\
             -parse-as-library -target arm64-apple-ios%s-simulator -sdk "$$sdk" \\
             -resource-dir "$(location //tools/swift:macos_swift_resources)" \\
             -I "$$sdk/usr/lib/swift/shims" \\
