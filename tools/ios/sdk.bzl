@@ -3,8 +3,6 @@
 _IMPORTS = Label("//tools/ios:sdk_imports.swift")
 MINIMUM_IOS_VERSION = "18.0"
 
-_SDK = "Platforms/iPhoneSimulator.platform/Developer/SDKs/iPhoneSimulator.sdk"
-
 def _artifact(module):
     kind, name = module.items()[0]
     return name + {"clang": ".pcm", "swift": ".swiftmodule"}[kind]
@@ -50,24 +48,12 @@ def _module_graph(ctx, sdk, developer_dir, triple):
         fail("Incomplete simulator SDK module graph")
     return graph, visited.keys()
 
-def _developer_dir(ctx):
-    developer_dir = ctx.getenv("IOS_DEVELOPER_DIR") or ctx.getenv("DEVELOPER_DIR")
-    if developer_dir:
-        return developer_dir
-    if ctx.os.name == "mac os x":
-        # Fetch again after `xcode-select --switch`. Bazel doesn't notice a
-        # watched symlink to a directory changing, only a file read through it.
-        ctx.watch("/var/db/xcode_select_link/%s/SDKSettings.json" % _SDK)
-        result = ctx.execute(["/usr/bin/xcode-select", "--print-path"])
-        if result.return_code == 0:
-            return result.stdout.strip()
-    fail("Pass --repo_env=IOS_DEVELOPER_DIR=/path/to/Xcode.app/Contents/Developer")
-
 def _simulator_sdk_impl(ctx):
-    developer_dir = _developer_dir(ctx)
-    sdk = ctx.path(developer_dir).get_child(_SDK)
-    if not sdk.exists:
-        fail("No iPhoneSimulator SDK under {}. Select an Xcode that has one, or set IOS_DEVELOPER_DIR.".format(developer_dir))
+    developer_dir = ctx.getenv("IOS_DEVELOPER_DIR")
+    if not developer_dir:
+        fail("Pass --repo_env=IOS_DEVELOPER_DIR=/path/to/Xcode.app/Contents/Developer")
+
+    sdk = ctx.path(developer_dir).get_child("Platforms/iPhoneSimulator.platform/Developer/SDKs/iPhoneSimulator.sdk")
     ctx.symlink(sdk, "sdk")
     settings = json.decode(ctx.read(sdk.get_child("SDKSettings.json")))
     ctx.file("version.txt", settings["Version"] + "\n")

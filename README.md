@@ -29,17 +29,13 @@ produces `bazel-bin/src/ios/Uptime.app.zip`.
 From a client with Xcode's iPhoneSimulator SDK and Clang simulator runtime,
 build the arm64 SwiftUI app with Bazel. The compile, link, and bundle actions
 run on Buildbarn's Linux x86-64 workers. The command uploads the SDK inputs
-to the configured cluster (tested with the iOS 27.3 SDK).
+to the configured cluster. Set `IOS_DEVELOPER_DIR` to the Developer directory
+of a compatible Xcode installation (tested with the iOS 27.2 SDK).
 
 ```sh
 bazel build --config=remote_linux --remote_download_outputs=toplevel \
-  //src/ios:simulator_app
+  --repo_env=IOS_DEVELOPER_DIR="$(xcode-select -p)" //src/ios:simulator_app
 ```
-
-On macOS this uses the Xcode chosen with `xcode-select`. To use another one, or
-a staged copy of the SDK and runtime on a Linux client, pass
-`--repo_env=IOS_DEVELOPER_DIR=/path/to/Xcode.app/Contents/Developer`.
-`DEVELOPER_DIR` works too.
 
 The SDK imports in `tools/ios/sdk_imports.swift` form a separate Bazel dependency.
 The client scans them when configuring the repository. The Linux Swift compiler
