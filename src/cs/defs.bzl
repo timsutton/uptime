@@ -28,7 +28,7 @@ def _nuget_feed(ctx):
     return setup, '-p:RestoreSources="$feed" -p:NuGetAudit=false'
 
 def _dotnet_singlefile_binary_impl(ctx):
-    toolchain = ctx.toolchains["@rules_dotnet//dotnet:toolchain_type"]
+    toolchain = ctx.toolchains["@rules_dotnet//dotnet/toolchain:toolchain_type"]
     dotnet = toolchain.runtime.files_to_run.executable
 
     publish_dir = ctx.actions.declare_directory(ctx.label.name + "_publish")
@@ -112,7 +112,7 @@ export NUGET_PACKAGES="$(pwd)/{intermediate}/.nuget"
     )
 
 def _dotnet_nativeaot_binary_impl(ctx):
-    toolchain = ctx.toolchains["@rules_dotnet//dotnet:toolchain_type"]
+    toolchain = ctx.toolchains["@rules_dotnet//dotnet/toolchain:toolchain_type"]
     dotnet = toolchain.runtime.files_to_run.executable
 
     publish_dir = ctx.actions.declare_directory(ctx.label.name + "_publish")
@@ -211,7 +211,7 @@ dotnet_singlefile_binary = rule(
         "publish_single_file": attr.bool(default = True),
         "self_contained": attr.bool(default = True),
     },
-    toolchains = ["@rules_dotnet//dotnet:toolchain_type"],
+    toolchains = ["@rules_dotnet//dotnet/toolchain:toolchain_type"],
 )
 
 dotnet_nativeaot_binary = rule(
@@ -231,5 +231,5 @@ dotnet_nativeaot_binary = rule(
         "assembly_name": attr.string(default = ""),
         "self_contained": attr.bool(default = True),
     },
-    toolchains = ["@rules_dotnet//dotnet:toolchain_type"],
+    toolchains = ["@rules_dotnet//dotnet/toolchain:toolchain_type"],
 )
