@@ -249,10 +249,10 @@ swift.toolchain(
     platform_sha256 = {
         # Use the Ubuntu 22.04 toolchain for Linux CI. rules_swift cannot currently
         # select between Ubuntu releases via platform constraints.
-        "ubuntu22.04": "e9ec2ff05ac0fc89bf2e7cecdee5da4d398898a768d7ee2b86a59d2a7f01c44b",
-        "ubuntu22.04-aarch64": "5d50538c0500ff1b253e799f3e48f04db0547856aef76905c85e5bdfe01e6901",
+        "ubuntu22.04": "2a473cb5ac4b5d2094a7d6889710bb1614985bdc64437320c1ab7007e7d4a33b",
+        "ubuntu22.04-aarch64": "dc133317b00a9e95516601693a0f7a82bf1a5ea9a8d18fbad41d16e72755b652",
     },
-    swift_version = "6.4.1",
+    swift_version = "6.4.3",
 )
 use_repo(
     swift,
