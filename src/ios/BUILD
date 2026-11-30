@@ -47,6 +47,7 @@ genrule(
     srcs = [
         "UptimeApp.swift",
         "@ios_simulator_sdk//:modules",
+        "@ios_simulator_sdk//:version.txt",
         "@ios_simulator_sdk//:module_map",
         "//tools/swift:macos_swift_resources",
         "@ios_simulator_sdk//:files",
@@ -55,10 +56,11 @@ genrule(
     outs = ["UptimeApp.o"],
     cmd = """
         sdk=$$(dirname "$(location @ios_simulator_sdk//:sdk/SDKSettings.json)")
-        $(location @swift_toolchain_ubuntu22.04//:usr/bin/swiftc) \\
+        PWD=/proc/self/cwd $(location @swift_toolchain_ubuntu22.04//:usr/bin/swiftc) \\
             -parse-as-library -target arm64-apple-ios%s-simulator -sdk "$$sdk" \\
             -resource-dir "$(location //tools/swift:macos_swift_resources)" \\
             -I "$$sdk/usr/lib/swift/shims" \\
+            -Xfrontend -clang-target -Xfrontend "arm64-apple-ios$$(cat $(location @ios_simulator_sdk//:version.txt))-simulator" \\
             -Xfrontend -disable-implicit-swift-modules -Xcc -fno-implicit-modules \\
             -Xfrontend -explicit-swift-module-map-file -Xfrontend "$(location @ios_simulator_sdk//:module_map)" \\
             -c $(location UptimeApp.swift) -o "$@"

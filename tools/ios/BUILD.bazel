@@ -8,7 +8,10 @@ py_binary(
     visibility = ["//src/ios:__pkg__"],
 )
 
-exports_files(["sdk_imports.swift", "explicit_modules.bzl"])
+exports_files([
+    "sdk_imports.swift",
+    "explicit_modules.bzl",
+])
 
 py_binary(
     name = "module_plan",

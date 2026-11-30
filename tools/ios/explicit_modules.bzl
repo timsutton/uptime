@@ -1,10 +1,17 @@
 """Build the simulator SDK modules as individually cacheable Linux actions."""
 
+# Clang records the absolute paths of imported modules in each PCM, taking the
+# working directory from PWD. This spelling resolves in every action's directory.
+# (-fmodule-file-home-is-cwd, which rules_swift uses, crashes Swift 6.4.1 while
+# loading SDK framework modules that have umbrella headers.)
+RELOCATABLE_ENV = {"PWD": "/proc/self/cwd"}
+
 def _sdk_modules_impl(ctx):
     compiler = ctx.executable.compiler
     resources = ctx.file.resources
     settings = ctx.file.settings
     common = depset([resources], transitive = [ctx.attr.sdk.files, ctx.attr.compiler_inputs.files])
+
     # Publish each compiler command as a separate response file so downstream
     # cache keys depend only on the arguments for that particular module.
     outputs = {name: ctx.actions.declare_file("modules/" + name) for name in ctx.attr.graph}
@@ -15,14 +22,24 @@ def _sdk_modules_impl(ctx):
     ctx.actions.run(
         executable = ctx.attr.planner[DefaultInfo].files_to_run,
         arguments = [
-            topology.path, outputs.values()[0].dirname, params.values()[0].dirname, manifest.path,
-            compiler.path, "-scan-dependencies",
-            "-module-name", "SimulatorImports",
-            "-sdk", settings.dirname,
-            "-target", ctx.attr.triple,
-            "-resource-dir", resources.path,
-            "-I", settings.dirname + "/usr/lib/swift/shims",
-            "-module-cache-path", "sdk-module-cache",
+            topology.path,
+            outputs.values()[0].dirname,
+            params.values()[0].dirname,
+            manifest.path,
+            compiler.path,
+            "-scan-dependencies",
+            "-module-name",
+            "SimulatorImports",
+            "-sdk",
+            settings.dirname,
+            "-target",
+            ctx.attr.triple,
+            "-resource-dir",
+            resources.path,
+            "-I",
+            settings.dirname + "/usr/lib/swift/shims",
+            "-module-cache-path",
+            "sdk-module-cache",
             ctx.file.imports.path,
         ],
         inputs = depset([compiler, topology, ctx.file.imports], transitive = [common]),
@@ -38,6 +55,7 @@ def _sdk_modules_impl(ctx):
             arguments = ["-frontend", "@" + params[name].path],
             inputs = depset([params[name]], transitive = inputs + [common]),
             outputs = [outputs[name]],
+            env = RELOCATABLE_ENV,
             mnemonic = "CompileSimulatorPCM" if name.endswith(".pcm") else "CompileSimulatorSwiftModule",
             progress_message = "Compiling simulator SDK module " + name,
         )

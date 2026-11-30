@@ -3,13 +3,12 @@
 _IMPORTS = Label("//tools/ios:sdk_imports.swift")
 MINIMUM_IOS_VERSION = "18.0"
 
-_TRIPLE = "arm64-apple-ios%s-simulator" % MINIMUM_IOS_VERSION
 
 def _artifact(module):
     kind, name = module.items()[0]
     return name + {"clang": ".pcm", "swift": ".swiftmodule"}[kind]
 
-def _module_graph(ctx, sdk, developer_dir):
+def _module_graph(ctx, sdk, developer_dir, triple):
     # Bazel needs the SDK import graph before it can register module actions.
     # Scan just our imports with the selected Xcode at repository setup.
     ctx.watch(ctx.path(_IMPORTS))
@@ -21,8 +20,14 @@ def _module_graph(ctx, sdk, developer_dir):
     else:
         args = [developer_dir + "/Toolchains/XcodeDefault.xctoolchain/usr/bin/swiftc"]
     result = ctx.execute(args + [
-        "-scan-dependencies", "-sdk", str(sdk), "-target", _TRIPLE,
-        "-module-name", "SimulatorImports", str(ctx.path(_IMPORTS)),
+        "-scan-dependencies",
+        "-sdk",
+        str(sdk),
+        "-target",
+        triple,
+        "-module-name",
+        "SimulatorImports",
+        str(ctx.path(_IMPORTS)),
     ])
     if result.return_code:
         fail("Scanning simulator imports failed: " + result.stderr)
@@ -65,7 +70,8 @@ def _simulator_sdk_impl(ctx):
     if len(runtimes) != 1:
         fail("Expected one iOS Simulator compiler runtime under {}".format(clang))
     ctx.symlink(runtimes.values()[0], "libclang_rt.iossim.a")
-    graph, order = _module_graph(ctx, sdk, developer_dir)
+    triple = "arm64-apple-ios%s-simulator" % settings["Version"]
+    graph, order = _module_graph(ctx, sdk, developer_dir, triple)
     ctx.file("BUILD.bazel", """
 load("@@//tools/ios:explicit_modules.bzl", "sdk_modules")
 package(default_visibility = ["//visibility:public"])
@@ -86,7 +92,7 @@ sdk_modules(
     exec_compatible_with = ["@platforms//os:linux", "@platforms//cpu:x86_64"],
 )
 filegroup(name = "module_map", srcs = [":modules"], output_group = "manifest")
-""" % (graph, order, _TRIPLE, Label("@swift_toolchain_ubuntu22.04//:usr/bin/swiftc"), Label("@swift_toolchain_ubuntu22.04//:simulator_compiler_inputs")))
+""" % (graph, order, triple, Label("@swift_toolchain_ubuntu22.04//:usr/bin/swiftc"), Label("@swift_toolchain_ubuntu22.04//:simulator_compiler_inputs")))
 
 simulator_sdk = repository_rule(
     implementation = _simulator_sdk_impl,
