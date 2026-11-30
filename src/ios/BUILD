@@ -40,6 +40,13 @@ ios_application(
     deps = [":app_lib"],
 )
 
+# These need a Linux worker and an Xcode SDK passed in by the client. Skip them
+# elsewhere, including in cquery //src/..., which considers manual targets too.
+REMOTE_LINUX_ONLY = select({
+    ":remote_linux_platform": [],
+    "//conditions:default": ["@platforms//:incompatible"],
+})
+
 # Compile the same app entry point with Swift.org's Linux compiler, using
 # the simulator SDK's textual Swift interfaces and Objective-C headers.
 genrule(
@@ -67,6 +74,7 @@ genrule(
     """ % MINIMUM_OS,
     exec_compatible_with = LINUX_WORKER,
     tags = ["manual"],
+    target_compatible_with = REMOTE_LINUX_ONLY,
     tools = [
         "@swift_toolchain_ubuntu22.04//:simulator_compiler_inputs",
         "@swift_toolchain_ubuntu22.04//:usr/bin/swiftc",
@@ -92,6 +100,7 @@ genrule(
     """ % MINIMUM_OS,
     exec_compatible_with = LINUX_WORKER,
     tags = ["manual"],
+    target_compatible_with = REMOTE_LINUX_ONLY,
     tools = ["@llvm//tools:ld64.lld"],
 )
 
@@ -105,6 +114,7 @@ genrule(
     cmd = "$(location //tools/ios:bundle) $(location :simulator_executable) $(location Info.plist) %s %s $@" % (BUNDLE_ID, MINIMUM_OS),
     exec_compatible_with = LINUX_WORKER,
     tags = ["manual"],
+    target_compatible_with = REMOTE_LINUX_ONLY,
     tools = ["//tools/ios:bundle"],
 )
 
