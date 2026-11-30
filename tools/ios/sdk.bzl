@@ -91,7 +91,7 @@ sdk_modules(
     exec_compatible_with = ["@platforms//os:linux", "@platforms//cpu:x86_64"],
 )
 filegroup(name = "module_map", srcs = [":modules"], output_group = "manifest")
-""" % (graph, order, triple, Label("@swift_toolchain_ubuntu22.04//:usr/bin/swiftc"), Label("@swift_toolchain_ubuntu22.04//:simulator_compiler_inputs")))
+""" % (graph, order, triple, Label("@swift_toolchain_ubuntu22.04//:usr/bin/swiftc"), Label("@swift_toolchain_ubuntu22.04//:swift_sdk_compiler_inputs")))
 
 simulator_sdk = repository_rule(
     implementation = _simulator_sdk_impl,

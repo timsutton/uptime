@@ -97,23 +97,12 @@ diff --git a/swift/internal/extensions/toolchain.BUILD b/swift/internal/extensio
      "usr/bin/clang",
      "usr/bin/llvm-ar",
      "usr/bin/swift",
-@@ -46,3 +47,19 @@
+@@ -46,3 +47,8 @@
      ),
  )
 
 +filegroup(
 +    name = "clang_resource_headers",
 +    srcs = glob(["usr/lib/clang/*/include/**"]),
-+)
-+
-+filegroup(
-+    name = "simulator_compiler_inputs",
-+    srcs = glob([
-+        "usr/bin/swiftc",
-+        "usr/bin/swift-frontend",
-+        "usr/bin/swift-plugin-server",
-+        "usr/lib/swift/host/**/*.so*",
-+        "usr/lib/swift/linux/*.so*",
-+    ]),
 +)
 +
