@@ -76,7 +76,7 @@ genrule(
     tags = ["manual"],
     target_compatible_with = REMOTE_LINUX_ONLY,
     tools = [
-        "@swift_toolchain_ubuntu22.04//:swift_sdk_compiler_inputs",
+        "//tools/ios:compiler_inputs",
         "@swift_toolchain_ubuntu22.04//:usr/bin/swiftc",
     ],
 )
