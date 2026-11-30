@@ -13,7 +13,7 @@ bazel_dep(name = "rules_cc", version = "0.2.28")
 bazel_dep(name = "llvm", version = "0.8.27")
 
 # Materialize the resource directory for the Swift compiler's Clang importer.
-bazel_dep(name = "bazel_lib", version = "3.2.2")
+bazel_dep(name = "bazel_lib", version = "3.8.0")
 
 single_version_override(
     module_name = "llvm",
