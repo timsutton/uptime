@@ -21,7 +21,6 @@ platform(
     exec_properties = {
         "ISA": "x86_64",
         "OSFamily": "linux",
-        "pool": "k8s-ubuntu26-04",
     },
 )
 
