@@ -52,4 +52,5 @@ copy_to_directory(
     include_external_repositories = ["*"],
     replace_prefixes = {"usr/lib/clang/*": "clang"},
     tags = ["manual"],
+    visibility = ["//visibility:public"],
 )

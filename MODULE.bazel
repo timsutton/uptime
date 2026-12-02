@@ -24,6 +24,10 @@ single_version_override(
 macos_sdk = use_extension("@llvm//extensions:osx.bzl", "osx")
 use_repo(macos_sdk, macos_swift_sdk = "macos_sdk")
 
+simulator_sdk = use_repo_rule("//tools/ios:sdk.bzl", "simulator_sdk")
+
+simulator_sdk(name = "ios_simulator_sdk")
+
 llvm_toolchain = use_extension("@llvm//extensions:toolchain.bzl", "toolchain")
 llvm_toolchain.exec(
     arch = "x86_64",

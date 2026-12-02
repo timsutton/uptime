@@ -12,4 +12,47 @@ bazel build --config=remote_macos_llvm --remote_download_outputs=toplevel \
   //src/rs:uptime //src/swift:uptime //src/zig:uptime
 ```
 
-Hermetic LLVM supplies Clang and the macOS SDK, and the Swift.org Linux toolchain supplies `swiftc`. The iOS app still uses Xcode through `--config=remote_macos`.
+Hermetic LLVM supplies Clang and the macOS SDK, and the Swift.org Linux toolchain supplies `swiftc`. The standard iOS application target uses Xcode through `--config=remote_macos`.
+
+## Building the iOS Simulator app
+
+Use the same target for local and remote builds. On a Mac, the default build
+uses local Xcode and produces `bazel-bin/src/ios/app.ipa`.
+
+```sh
+bazel build //src/ios:simulator_app
+```
+
+With `--config=remote_linux`, the target selects the Linux cross-build and
+produces `bazel-bin/src/ios/Uptime.app.zip`.
+
+From a client with Xcode's iPhoneSimulator SDK and Clang simulator runtime,
+build the arm64 SwiftUI app with Bazel. The compile, link, and bundle actions
+run on Buildbarn's Linux x86-64 workers. The command uploads the SDK inputs
+to the configured cluster. Set `IOS_DEVELOPER_DIR` to the Developer directory
+of a compatible Xcode installation (tested with the iOS 27.2 SDK).
+
+```sh
+bazel build --config=remote_linux --remote_download_outputs=toplevel \
+  --repo_env=IOS_DEVELOPER_DIR="$(xcode-select -p)" //src/ios:simulator_app
+```
+
+The SDK imports in `tools/ios/sdk_imports.swift` form a separate Bazel dependency.
+The client scans them when configuring the repository. The Linux Swift compiler
+scans them for its own frontend arguments, then Bazel builds each Clang PCM
+and Swift module in a separate remote action. Editing the app source reuses
+these outputs. Add new direct SDK imports to the imports file when the app
+needs another framework.
+
+To build just the Swift object or the Mach-O executable, select
+`//src/ios:simulator_object` or `//src/ios:simulator_executable`.
+To install the Linux-built app on a booted arm64 iOS Simulator on a Mac:
+
+```sh
+unzip -o bazel-bin/src/ios/Uptime.app.zip -d /tmp/uptime-simulator
+xcrun simctl install booted /tmp/uptime-simulator/Uptime.app
+xcrun simctl launch booted ca.macops.uptime
+```
+
+This experimental target packages this app's executable and Info.plist.
+Device provisioning and distribution builds are outside its scope.
