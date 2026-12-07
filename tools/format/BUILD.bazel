@@ -39,6 +39,9 @@ filegroup(
 )
 
 # Swift
+# SwiftFormat reads the repo-root .swift-version file to enable its
+# version-dependent formatting rules, and warns when it is missing. Keep
+# that file in sync with the toolchain version in MODULE.bazel.
 alias(
     name = "swiftformat",
     actual = select({

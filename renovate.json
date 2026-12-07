@@ -4,7 +4,7 @@
         "config:recommended"
     ],
     "schedule": [
-        "every 1 weeks on Monday"
+        "every week on Monday"
     ],
     "platformAutomerge": false,
     "customManagers": [

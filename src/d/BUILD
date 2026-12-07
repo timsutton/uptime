@@ -17,8 +17,8 @@ config_setting(
 )
 
 # LDC targets the host macOS version by default, which makes ld warn that the
-# object was built for a newer macOS than the one being linked for. Match the
-# --macos_minimum_os=11.0 pinned in .bazelrc.
+# object was built for a newer macOS than the one being linked for. Pin an
+# explicit deployment target instead.
 MACOS_MINIMUM_OS = "11.0"
 
 d_binary(

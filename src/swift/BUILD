@@ -15,7 +15,3 @@ swift_binary(
     # clock_gettime in this release.
     srcs = ["uptime_c.swift"],
 )
-
-# TODO: for linux we need to provide different flags to ensure the included runtime
-#       libs are statically-linked:
-#       https://stackoverflow.com/a/78075257
