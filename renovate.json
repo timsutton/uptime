@@ -11,6 +11,18 @@
         {
             "customType": "regex",
             "managerFilePatterns": [
+                "/(^|/)\\.bazelversion$/"
+            ],
+            "matchStrings": [
+                "^(?<currentValue>.+)$"
+            ],
+            "datasourceTemplate": "github-tags",
+            "depNameTemplate": "bazelbuild/bazel",
+            "versioningTemplate": "semver"
+        },
+        {
+            "customType": "regex",
+            "managerFilePatterns": [
                 "/(^|/)MODULE\\.bazel$/"
             ],
             "matchStrings": [
@@ -134,6 +146,13 @@
             "description": "Update Ruby manually once rules_ruby supports the new runtime",
             "matchDatasources": [
                 "ruby-version"
+            ],
+            "enabled": false
+        },
+        {
+            "description": "Use the custom .bazelversion manager above: rolling prereleases ship as GitHub tags, not releases, so the builtin bazelisk manager misses them",
+            "matchManagers": [
+                "bazelisk"
             ],
             "enabled": false
         }
