@@ -297,6 +297,16 @@ register_toolchains(
 # ios
 bazel_dep(name = "rules_apple", version = "5.4.0", repo_name = "build_bazel_rules_apple")
 
+# TODO: remove once a rules_apple release ships this fix.
+# Bazel 11 removed ctx.fragments.objc.uses_device_debug_entitlements, which
+# rules_apple 5.4.0 reads unconditionally; main guards it with getattr.
+# https://github.com/bazelbuild/rules_apple/commit/7f2672b9b58bfee82dc4f0477e5748e5e0982274
+git_override(
+    module_name = "rules_apple",
+    commit = "7f2672b9b58bfee82dc4f0477e5748e5e0982274",
+    remote = "https://github.com/bazelbuild/rules_apple.git",
+)
+
 # d
 bazel_dep(name = "rules_d", version = "0.13.2")
 
