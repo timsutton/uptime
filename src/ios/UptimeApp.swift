@@ -9,7 +9,7 @@ func uptimeInSeconds() -> TimeInterval {
 
     sysctl(&mib, u_int(mib.count), &boottime, &size, nil, 0)
     let bootDate = Date(
-        timeIntervalSince1970: TimeInterval(boottime.tv_sec) + TimeInterval(boottime.tv_usec) / 1_000_000
+        timeIntervalSince1970: TimeInterval(boottime.tv_sec) + TimeInterval(boottime.tv_usec) / 1_000_000,
     )
     return Date().timeIntervalSince(bootDate)
 }
