@@ -17,11 +17,6 @@ startup --experimental_remote_repo_contents_cache
 # Reuse action outputs across clean builds and CI jobs.
 build --disk_cache=~/.cache/bazel/disk
 
-# Use apple_support's new rules-based cc toolchain, which will eventually
-# replace its legacy templated toolchain (off by default as of 2.7.0)
-# https://github.com/bazelbuild/apple_support/pull/552
-# Remove this once the default has been flipped.
-common --repo_env=APPLE_SUPPORT_RULES_BASED_TOOLCHAIN=1
 common --repo_env=DO_NOT_TRACK=1
 
 # rules_graalvm needs this for now for native_image:
