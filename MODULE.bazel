@@ -13,7 +13,7 @@ bazel_dep(name = "rules_cc", version = "0.2.29")
 bazel_dep(name = "llvm", version = "0.8.27")
 
 # Materialize the resource directory for the Swift compiler's Clang importer.
-bazel_dep(name = "bazel_lib", version = "3.8.0")
+bazel_dep(name = "bazel_lib", version = "3.9.0")
 
 single_version_override(
     module_name = "llvm",
@@ -63,7 +63,7 @@ bazel_dep(name = "rules_kotlin", version = "2.4.21")
 
 register_toolchains("//:kotlin_2_4_toolchain")
 
-bazel_dep(name = "rules_android", version = "0.8.1")
+bazel_dep(name = "rules_android", version = "0.8.2")
 
 android_sdk_repository_extension = use_extension("@rules_android//rules/android_sdk_repository:rule.bzl", "android_sdk_repository_extension")
 use_repo(android_sdk_repository_extension, "androidsdk")
@@ -289,7 +289,7 @@ register_toolchains(
 bazel_dep(name = "rules_apple", version = "5.4.0", repo_name = "build_bazel_rules_apple")
 
 # d
-bazel_dep(name = "rules_d", version = "0.13.1")
+bazel_dep(name = "rules_d", version = "0.13.2")
 
 # ldc2, its config and its import/ldc modules aren't declared as compiler inputs,
 # which breaks remote execution.
