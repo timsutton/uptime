@@ -108,8 +108,17 @@ graalvm_http_archive(
     url = "https://github.com/graalvm/graalvm-ce-builds/releases/download/jdk-22.0.1/graalvm-community-jdk-22.0.1_linux-x64_bin.tar.gz",
 )
 
-bazel_dep(name = "rules_java", version = "9.9.0")
+bazel_dep(name = "rules_java", version = "10.0.0")
 bazel_dep(name = "rules_jvm_external", version = "7.2")
+
+# TODO: remove once a rules_jvm_external release ships
+# https://github.com/bazel-contrib/rules_jvm_external/pull/1666 (rules_java 10 support).
+# 7.2 uses the `compatibility_proxy` module extension that rules_java 10 removed.
+git_override(
+    module_name = "rules_jvm_external",
+    commit = "e9f36360aa29cc2575bd23f251260190620b627d",
+    remote = "https://github.com/TrapsterDK/rules_jvm_external.git",
+)
 
 maven = use_extension("@rules_jvm_external//:extensions.bzl", "maven")
 maven.install(
