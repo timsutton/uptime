@@ -20,9 +20,6 @@ if [[ "$(uname -s)" = "Linux" ]]; then
 fi
 export PLATFORM
 
-# TODO: comment for why this is needed
-export LANG="en_US.UTF-8"
-
 function install_apt_packages() {
 	sudo apt-get update
 	sudo apt-get install -y --no-install-recommends libcurl4-openssl-dev
