@@ -850,7 +850,7 @@
           "REPO_MAPPING:rules_rust+,rules_cc rules_cc+",
           "REPO_MAPPING:rules_rust+,rules_rust rules_rust+",
           "FILE:@@//src/rs/Cargo.lock f8ccd22d7aff3d1438ec1077a6746226f33d273e3f7e3bc3388783caddd9d665",
-          "FILE:@@//src/rs/Cargo.toml 804522b0754db5efc5cc963e1a08e9ea62d2dd64136cdc34c07904a4dabec442"
+          "FILE:@@//src/rs/Cargo.toml 516f0904bdf72805c32352eadc980d3d3737ef65e00cba195c0600d317fd2b55"
         ],
         "generatedRepoSpecs": {
           "crates": {
