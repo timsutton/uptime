@@ -4,7 +4,14 @@ def _sdk_modules_impl(ctx):
     compiler = ctx.executable.compiler
     resources = ctx.file.resources
     settings = ctx.file.settings
-    common = depset([resources], transitive = [ctx.attr.sdk.files, ctx.attr.compiler_inputs.files])
+    compiler_common = depset([resources], transitive = [ctx.attr.compiler_inputs.files])
+    scan_common = depset(transitive = [ctx.attr.scan_sdk.files, compiler_common])
+    pcm_common = depset(transitive = [ctx.attr.pcm_sdk.files, compiler_common])
+    swift_common = depset(transitive = [ctx.attr.swift_sdk.files, compiler_common])
+    swift_interfaces = {
+        module: target.files
+        for target, module in ctx.attr.swift_interfaces.items()
+    }
 
     # Publish each compiler command as a separate response file so downstream
     # cache keys depend only on the arguments for that particular module.
@@ -36,7 +43,7 @@ def _sdk_modules_impl(ctx):
             "sdk-module-cache",
             ctx.file.imports.path,
         ],
-        inputs = depset([compiler, topology, ctx.file.imports], transitive = [common]),
+        inputs = depset([compiler, topology, ctx.file.imports], transitive = [scan_common]),
         outputs = params.values() + [manifest],
         mnemonic = "ScanSimulatorSDK",
     )
@@ -44,12 +51,19 @@ def _sdk_modules_impl(ctx):
     closure = {}
     for name in ctx.attr.order:
         inputs = [closure[dep] for dep in ctx.attr.graph[name]]
+        is_pcm = name.endswith(".pcm")
+        if is_pcm:
+            sdk_inputs = [pcm_common]
+        elif name in swift_interfaces:
+            sdk_inputs = [swift_common, swift_interfaces[name]]
+        else:
+            sdk_inputs = [scan_common]
         ctx.actions.run(
             executable = compiler,
             arguments = ["-frontend", "@" + params[name].path],
-            inputs = depset([params[name]], transitive = inputs + [common]),
+            inputs = depset([params[name]], transitive = inputs + sdk_inputs),
             outputs = [outputs[name]],
-            mnemonic = "CompileSimulatorPCM" if name.endswith(".pcm") else "CompileSimulatorSwiftModule",
+            mnemonic = "CompileSimulatorPCM" if is_pcm else "CompileSimulatorSwiftModule",
             progress_message = "Compiling simulator SDK module " + name,
         )
         closure[name] = depset([outputs[name]], transitive = inputs)
@@ -67,10 +81,13 @@ sdk_modules = rule(
         "graph": attr.string_list_dict(),
         "imports": attr.label(allow_single_file = True),
         "order": attr.string_list(),
+        "pcm_sdk": attr.label(),
         "planner": attr.label(executable = True, cfg = "exec"),
         "resources": attr.label(allow_single_file = True),
-        "sdk": attr.label(),
+        "scan_sdk": attr.label(),
         "settings": attr.label(allow_single_file = True),
+        "swift_interfaces": attr.label_keyed_string_dict(allow_files = True),
+        "swift_sdk": attr.label(),
         "triple": attr.string(),
     },
 )
