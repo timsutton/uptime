@@ -57,7 +57,7 @@ genrule(
         "@ios_simulator_sdk//:version.txt",
         "@ios_simulator_sdk//:module_map",
         "//tools/swift:macos_swift_resources",
-        "@ios_simulator_sdk//:files",
+        "@ios_simulator_sdk//:pcm_files",
         "@ios_simulator_sdk//:sdk/SDKSettings.json",
     ],
     outs = ["UptimeApp.o"],
@@ -85,7 +85,7 @@ genrule(
     name = "simulator_executable",
     srcs = [
         ":simulator_object",
-        "@ios_simulator_sdk//:files",
+        "@ios_simulator_sdk//:linker_files",
         "@ios_simulator_sdk//:libclang_rt.iossim.a",
         "@ios_simulator_sdk//:sdk/SDKSettings.json",
         "@ios_simulator_sdk//:version.txt",
