@@ -89,11 +89,24 @@ build:buildbarn --remote_cache=grpcs://buildbarn.k8s.sutton.computer
 build:buildbarn --remote_instance_name=homelab
 build:buildbarn --spawn_strategy=remote
 build:buildbarn --noremote_local_fallback
-# Uploading language SDKs over a slow link can take longer than the default 60s.
-build:buildbarn --remote_timeout=10m
+# Uploading language SDKs over a slow link can take longer than the default 60s;
+# compression and chunking keep individual RPCs well below 3m, and shorter
+# keepalives detect stalled Tailscale/gRPC streams faster.
+build:buildbarn --remote_timeout=3m
+build:buildbarn --grpc_keepalive_time=30s
+build:buildbarn --grpc_keepalive_timeout=10s
+# Pipeline cache lookups, Merkle trees, and queueing beyond the worker slot count.
+build:buildbarn --jobs=64
+# Keep input-root Merkle trees across GetActionResult misses to avoid recomputing
+# them before uploading inputs or executing remotely.
+build:buildbarn --noexperimental_remote_discard_merkle_trees
+# Skip eager local runfiles symlink trees during remote builds; bazel run and
+# remote tests still materialize runfiles on demand.
+build:buildbarn --nobuild_runfile_links
 # The cluster is the cache, so don't keep a second copy of everything locally.
 build:buildbarn --disk_cache=
-# Upload and download only the changed chunks of large blobs.
+# Compress CAS ByteStream transfers with zstd and chunk large blobs.
+build:buildbarn --remote_cache_compression
 build:buildbarn --experimental_remote_cache_chunking
 # Publish build events to Buildbarn Portal.
 build:buildbarn --bes_backend=grpcs://buildbarn-portal.k8s.sutton.computer
@@ -116,8 +129,6 @@ build:remote_linux --features=-swift.use_explicit_swift_module_map
 build:remote_linux --host_features=-swift.use_explicit_swift_module_map
 # The Linux workers can't run Xcode.
 build:remote_linux --build_tag_filters=-requires-macos
-# One worker with 20 execution slots.
-build:remote_linux --jobs=20
 
 # Build macOS arm64 binaries on the Mac worker, from a Mac client (Xcode and
 # the macOS toolchains are configured from the client):
@@ -141,7 +152,6 @@ build:remote_macos_llvm --features=-swift.use_c_modules
 build:remote_macos_llvm --host_features=-swift.use_c_modules
 build:remote_macos_llvm --features=-swift.use_explicit_swift_module_map
 build:remote_macos_llvm --host_features=-swift.use_explicit_swift_module_map
-build:remote_macos_llvm --jobs=20
 
 # Load optional per-user overrides after the shared repository settings.
 try-import %workspace%/user.bazelrc

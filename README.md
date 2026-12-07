@@ -7,7 +7,7 @@ Learning Bazel with a polyglot multi-platform project: a simple `uptime` executa
 Buildbarn's Linux x86-64 workers can build the C, C++, Go, Rust, Swift, and Zig `uptime` CLIs as arm64 Mach-O executables for macOS. Run this command to build and download all six.
 
 ```sh
-bazel build --config=remote_macos_llvm --remote_download_outputs=toplevel \
+bazel build --config=remote_macos_llvm \
   //src/c:uptime //src/cpp:uptime //src/go:uptime \
   //src/rs:uptime //src/swift:uptime //src/zig:uptime
 ```
@@ -33,7 +33,7 @@ to the configured cluster. Set `IOS_DEVELOPER_DIR` to the Developer directory
 of a compatible Xcode installation (tested with the iOS 27.2 SDK).
 
 ```sh
-bazel build --config=remote_linux --remote_download_outputs=toplevel \
+bazel build --config=remote_linux \
   --repo_env=IOS_DEVELOPER_DIR="$(xcode-select -p)" //src/ios:simulator_app
 ```
 
