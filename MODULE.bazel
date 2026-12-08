@@ -116,8 +116,8 @@ bazel_dep(name = "rules_jvm_external", version = "7.2")
 # 7.2 uses the `compatibility_proxy` module extension that rules_java 10 removed.
 git_override(
     module_name = "rules_jvm_external",
-    commit = "e9f36360aa29cc2575bd23f251260190620b627d",
-    remote = "https://github.com/TrapsterDK/rules_jvm_external.git",
+    commit = "7008224db92bc9c18f762706f65e128857de2a34",
+    remote = "https://github.com/bazel-contrib/rules_jvm_external.git",
 )
 
 maven = use_extension("@rules_jvm_external//:extensions.bzl", "maven")
