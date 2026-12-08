@@ -56,7 +56,7 @@ bazel_dep(name = "gazelle", version = "0.54.0")
 go_sdk = use_extension("@rules_go//go:extensions.bzl", "go_sdk")
 
 # Download an SDK for the host OS & architecture as well as common remote execution platforms.
-go_sdk.download(version = "1.27.4")
+go_sdk.download(version = "1.27.5")
 
 # kotlin
 bazel_dep(name = "rules_kotlin", version = "2.4.21")
@@ -116,7 +116,7 @@ bazel_dep(name = "rules_jvm_external", version = "7.2")
 # 7.2 uses the `compatibility_proxy` module extension that rules_java 10 removed.
 git_override(
     module_name = "rules_jvm_external",
-    commit = "7008224db92bc9c18f762706f65e128857de2a34",
+    commit = "1ee9b329bf96b57468a593100c609f4dfcf57460",
     remote = "https://github.com/bazel-contrib/rules_jvm_external.git",
 )
 
@@ -323,7 +323,7 @@ bazel_dep(name = "rules_apple", version = "5.4.0", repo_name = "build_bazel_rule
 # https://github.com/bazelbuild/rules_apple/commit/7f2672b9b58bfee82dc4f0477e5748e5e0982274
 git_override(
     module_name = "rules_apple",
-    commit = "7f2672b9b58bfee82dc4f0477e5748e5e0982274",
+    commit = "4eb491eac602c4610d65e3a1fbb64cbe25933edf",
     remote = "https://github.com/bazelbuild/rules_apple.git",
 )
 
