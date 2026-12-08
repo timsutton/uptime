@@ -130,22 +130,42 @@ maven.install(
 use_repo(maven, "maven")
 
 # rust
-bazel_dep(name = "rules_rust", version = "0.75.0")
+# https://github.com/hermeticbuild/rules_rs
+bazel_dep(name = "rules_rs", version = "0.2.6")
 
-rust = use_extension("@rules_rust//rust:extensions.bzl", "rust")
-rust.toolchain(
+toolchains = use_extension("@rules_rs//rs/toolchains:module_extension.bzl", "toolchains")
+toolchains.toolchain(
     edition = "2024",
-    versions = ["1.100.1"],
+    version = "1.100.1",
 )
-use_repo(rust, "rust_toolchains")
+use_repo(toolchains, "default_rust_toolchains")
 
-register_toolchains("@rust_toolchains//:all")
+# Registers rustc, cargo, rustfmt and rust-analyzer toolchains for every
+# supported exec triple. C/C++ linking still uses the cc toolchains above
+# (hermetic-llvm on Linux, Xcode on macOS), so @llvm//toolchain:all is
+# deliberately not registered here.
+register_toolchains("@default_rust_toolchains//...")
 
-crate = use_extension("@rules_rust//crate_universe:extensions.bzl", "crate")
+# rules_rs pins a patched rules_rust. Expose it as @rules_rust for the
+# rustfmt toolchain in //tools/format and the rustc flags in .bazelrc.
+rules_rust = use_extension("@rules_rs//rs:rules_rust.bzl", "rules_rust")
+use_repo(rules_rust, "rules_rust")
+
+crate = use_extension("@rules_rs//rs:extensions.bzl", "crate")
 crate.from_cargo(
     name = "crates",
-    cargo_lockfile = "//src/rs:Cargo.lock",
-    manifests = ["//src/rs:Cargo.toml"],
+    cargo_lock = "//src/rs:Cargo.lock",
+    cargo_toml = "//src/rs:Cargo.toml",
+    incompatible_no_root_alias_targets = True,
+    incompatible_no_root_crate_data = True,
+    # Every exec and target triple that takes part in the build: macOS arm64
+    # and Linux x86_64/arm64 hosts (local, CI, Buildbarn), plus the macOS
+    # arm64 cross build from Linux (--config=remote_macos_llvm).
+    platform_triples = [
+        "aarch64-apple-darwin",
+        "aarch64-unknown-linux-gnu",
+        "x86_64-unknown-linux-gnu",
+    ],
 )
 use_repo(crate, "crates")
 

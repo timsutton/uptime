@@ -38,7 +38,7 @@
                 "/(^|/)MODULE\\.bazel$/"
             ],
             "matchStrings": [
-                "rust\\.toolchain\\([\\s\\S]*?versions\\s*=\\s*\\[\"(?<currentValue>[^\"]+)\"\\]"
+                "toolchains\\.toolchain\\([^)]*?\\bversion\\s*=\\s*\"(?<currentValue>[^\"]+)\""
             ],
             "datasourceTemplate": "github-releases",
             "depNameTemplate": "rust-lang/rust",

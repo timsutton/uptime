@@ -30,8 +30,14 @@ build --noincompatible_disallow_ctx_resolve_tools
 common --@rules_python//python/config_settings:incompatible_default_to_explicit_init_py
 
 # Strip symbols from Rust binaries (~21% smaller on macOS arm64: 455 KB -> 360 KB).
-# Set here because rules_rust ignores Cargo [profile.release].
+# Set here because rules_rs (through the rules_rust rules it wraps) ignores
+# Cargo [profile.release].
 build --@rules_rust//:extra_rustc_flags=-Cstrip=symbols
+
+# rules_rs defaults to a hermetic macOS SDK (@macos_sdk//sysroot) for macOS
+# Rust compiles even when Xcode's C++ toolchain supplies the SDK, which would
+# fetch @macos_sdk and attach it to every macOS Rust action.
+build --@rules_rust//rust/settings:use_hermetic_macos_sdkroot=false
 
 build:quiet --ui_event_filters=-info,-stdout,-stderr
 build:quiet --noshow_progress
@@ -152,6 +158,8 @@ build:remote_macos_llvm --features=-swift.use_c_modules
 build:remote_macos_llvm --host_features=-swift.use_c_modules
 build:remote_macos_llvm --features=-swift.use_explicit_swift_module_map
 build:remote_macos_llvm --host_features=-swift.use_explicit_swift_module_map
+# Supply @macos_sdk as SDKROOT to rustc on Linux workers, where xcrun is absent.
+build:remote_macos_llvm --@rules_rust//rust/settings:use_hermetic_macos_sdkroot=true
 
 # Load optional per-user overrides after the shared repository settings.
 try-import %workspace%/user.bazelrc
