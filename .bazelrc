@@ -30,7 +30,8 @@ build --noincompatible_disallow_ctx_resolve_tools
 common --@rules_python//python/config_settings:incompatible_default_to_explicit_init_py
 
 # Strip symbols from Rust binaries (~21% smaller on macOS arm64: 455 KB -> 360 KB).
-# Set here because rules_rust ignores Cargo [profile.release].
+# Set here because rules_rs (through the rules_rust rules it wraps) ignores
+# Cargo [profile.release].
 build --@rules_rust//:extra_rustc_flags=-Cstrip=symbols
 
 build:quiet --ui_event_filters=-info,-stdout,-stderr
