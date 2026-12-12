@@ -1,20 +1,42 @@
+diff --git a/swift/internal/extensions/toolchain.BUILD b/swift/internal/extensions/toolchain.BUILD
+index 5f950a4..08307e3 100644
+--- a/swift/internal/extensions/toolchain.BUILD
++++ b/swift/internal/extensions/toolchain.BUILD
+@@ -21,6 +21,7 @@ exports_files([
+ ### Tools referenced by Swift SDK cross-compilation repositories. ###
+ 
+ exports_files([
++    ".swift-version",
+     "usr/bin/clang",
+     "usr/bin/llvm-ar",
+     "usr/bin/swift",
+@@ -380,3 +381,8 @@ swift_toolchain(
+     swift_tools = "tools",
+     version_file = ".swift-version",
+ )
++
++filegroup(
++    name = "clang_resource_headers",
++    srcs = glob(["usr/lib/clang/*/include/**"]),
++)
 diff --git a/swift/toolchains/swift_toolchain.bzl b/swift/toolchains/swift_toolchain.bzl
+index 2bbf9db..1fecfc7 100644
 --- a/swift/toolchains/swift_toolchain.bzl
 +++ b/swift/toolchains/swift_toolchain.bzl
-@@ -600,6 +600,9 @@
+@@ -634,6 +634,9 @@ def _entry_point_linkopts_provider(*, entry_point_name):
          linkopts = ["-Wl,--defsym,main={}".format(entry_point_name)],
      )
-
+ 
 +def _macos_entry_point_linkopts_provider(*, entry_point_name):
 +    return struct(linkopts = ["-Wl,-e,_{}".format(entry_point_name)])
 +
  def _windows_entry_point_linkopts_provider(*, entry_point_name):
      """Returns linkopts to customize the entry point of a binary on Windows.
-
-@@ -732,6 +735,12 @@
+ 
+@@ -782,6 +785,12 @@ def _swift_toolchain_impl(ctx):
          target_system_name = cc_toolchain.target_gnu_system_name,
      )
-
+ 
 +    if ctx.attr.os == "macos":
 +        for arg in _c_compile_args(ctx, cc_toolchain):
 +            if arg.startswith("-mmacosx-version-min="):
@@ -24,39 +46,42 @@ diff --git a/swift/toolchains/swift_toolchain.bzl b/swift/toolchains/swift_toolc
      # TODO: Use cc_toolchain.target_gnu_system_name once
      # https://github.com/bazelbuild/rules_android_ndk/pull/147 is available.
      if ctx.attr.os == "android":
-@@ -779,6 +788,14 @@
-         swift_linkopts_cc_info = _swift_sdk_linkopts_cc_info(
-             ctx.label,
-             ["--sysroot={}".format(sdkroot)] + ctx.attr.linkopts,
-+            ctx.files.linker_inputs,
-+        )
+@@ -836,6 +845,14 @@ def _swift_toolchain_impl(ctx):
+             ),
+             ctx.files.linker_inputs,
+         )
 +    elif ctx.attr.os == "macos":
 +        if not sdkroot:
 +            fail("The macOS Swift toolchain requires an SDK")
 +        swift_linkopts_cc_info = _swift_sdk_linkopts_cc_info(
 +            ctx.label,
 +            ["-L" + sdkroot + "/usr/lib/swift", "-lswiftCore"] + ctx.attr.linkopts,
-             ctx.files.linker_inputs,
-         )
++            ctx.files.linker_inputs,
++        )
      elif ctx.attr.os == "wasi":
-@@ -811,6 +828,10 @@
+         # A WebAssembly Swift SDK provides the complete set of runtime link
+         # flags via `linkopts`/`linker_inputs`, replacing — not adding to — the
+@@ -866,6 +883,10 @@ def _swift_toolchain_impl(ctx):
          )
-
+ 
      swiftcopts = []
 +    if ctx.file.swift_resource_dir:
 +        swiftcopts.extend(["-resource-dir", ctx.file.swift_resource_dir.path])
 +    if ctx.attr.os == "macos":
 +        swiftcopts.extend(["-I", paths.join(sdkroot, "usr/lib/swift/shims")])
-
+ 
      c_compile_args = _c_compile_args(ctx, cc_toolchain)
      for arg in c_compile_args:
-@@ -851,3 +872,5 @@
+@@ -904,6 +925,8 @@ def _swift_toolchain_impl(ctx):
+     swift_executable = get_swift_executable_for_toolchain(ctx)
+ 
      additional_tools = [ctx.file.version_file]
 +    if ctx.file.swift_resource_dir:
 +        additional_tools.append(ctx.file.swift_resource_dir)
      if ctx.attr.swift_tools:
          additional_tools += ctx.attr.swift_tools[SwiftToolsInfo].additional_inputs
-@@ -905,6 +928,10 @@
+ 
+@@ -963,6 +986,10 @@ def _swift_toolchain_impl(ctx):
      # TODO(allevato): Move some of the remaining hardcoded values, like object
      # format and Obj-C interop support, to attributes so that we can remove the
      # assumptions that are only valid on Linux.
@@ -67,7 +92,7 @@ diff --git a/swift/toolchains/swift_toolchain.bzl b/swift/toolchains/swift_toolc
      swift_toolchain_info = SwiftToolchainInfo(
          action_configs = all_action_configs,
          cc_language = None,
-@@ -915,9 +942,7 @@
+@@ -973,9 +1000,7 @@ def _swift_toolchain_impl(ctx):
          cross_import_overlays = collect_cross_import_overlays(ctx.attr.cross_import_overlays),
          debug_outputs_provider = None,
          developer_dirs = [],
@@ -78,7 +103,8 @@ diff --git a/swift/toolchains/swift_toolchain.bzl b/swift/toolchains/swift_toolc
          feature_allowlists = [
              target[SwiftFeatureAllowlistInfo]
              for target in ctx.attr.feature_allowlists
-@@ -1080,3 +1105,7 @@
+@@ -1141,6 +1166,10 @@ The root of a SDK to be used for building the target.
+ """,
                  mandatory = False,
              ),
 +            "swift_resource_dir": attr.label(
@@ -86,23 +112,5 @@ diff --git a/swift/toolchains/swift_toolchain.bzl b/swift/toolchains/swift_toolc
 +                doc = "Directory of target Swift compiler resources.",
 +            ),
              "static_runtime": attr.label_list(
-diff --git a/swift/internal/extensions/toolchain.BUILD b/swift/internal/extensions/toolchain.BUILD
---- a/swift/internal/extensions/toolchain.BUILD
-+++ b/swift/internal/extensions/toolchain.BUILD
-@@ -21,6 +21,7 @@
- ### Tools referenced by Swift SDK cross-compilation repositories. ###
-
- exports_files([
-+    ".swift-version",
-     "usr/bin/clang",
-     "usr/bin/llvm-ar",
-     "usr/bin/swift",
-@@ -46,3 +47,8 @@
-     ),
- )
-
-+filegroup(
-+    name = "clang_resource_headers",
-+    srcs = glob(["usr/lib/clang/*/include/**"]),
-+)
-+
+                 doc = """\
+ Static Swift runtime archives and supporting linker files that are passed to
