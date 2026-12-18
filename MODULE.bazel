@@ -5,7 +5,7 @@ bazel_dep(name = "platforms", version = "1.1.0")
 # apple_support must be declared before rules_cc, and we use rules_cc for the c uptime target
 # https://github.com/bazelbuild/rules_cc/pull/199
 bazel_dep(name = "apple_support", version = "2.14.0", repo_name = "build_bazel_apple_support")
-bazel_dep(name = "rules_cc", version = "0.2.30")
+bazel_dep(name = "rules_cc", version = "0.2.31")
 
 # Register hermetic LLVM by default for Linux. The remote_macos_llvm config
 # opts into the macOS cross-toolchains.
@@ -63,7 +63,7 @@ bazel_dep(name = "rules_kotlin", version = "2.5.0")
 
 register_toolchains("//:kotlin_2_4_toolchain")
 
-bazel_dep(name = "rules_android", version = "0.8.2")
+bazel_dep(name = "rules_android", version = "0.8.3")
 
 android_sdk_repository_extension = use_extension("@rules_android//rules/android_sdk_repository:rule.bzl", "android_sdk_repository_extension")
 use_repo(android_sdk_repository_extension, "androidsdk")
@@ -122,7 +122,7 @@ use_repo(maven, "maven")
 
 # rust
 # https://github.com/hermeticbuild/rules_rs
-bazel_dep(name = "rules_rs", version = "0.2.6")
+bazel_dep(name = "rules_rs", version = "0.2.7")
 
 toolchains = use_extension("@rules_rs//rs/toolchains:module_extension.bzl", "toolchains")
 toolchains.toolchain(
@@ -314,7 +314,7 @@ bazel_dep(name = "rules_apple", version = "5.4.0", repo_name = "build_bazel_rule
 # https://github.com/bazelbuild/rules_apple/commit/7f2672b9b58bfee82dc4f0477e5748e5e0982274
 git_override(
     module_name = "rules_apple",
-    commit = "2f3c88f23e13b37974c80aa4a04c459c76a71036",
+    commit = "7c4675a0adf26e2093bd60bf6ba7b3523cb3331c",
     remote = "https://github.com/bazelbuild/rules_apple.git",
 )
 
@@ -339,7 +339,7 @@ use_repo(d, "d_toolchains")
 register_toolchains("@d_toolchains//:all")
 
 # zig
-bazel_dep(name = "rules_zig", version = "0.17.0")
+bazel_dep(name = "rules_zig", version = "0.18.0")
 
 zig = use_extension("@rules_zig//zig:extensions.bzl", "zig")
 
