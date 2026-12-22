@@ -10,7 +10,7 @@ bazel_dep(name = "rules_cc", version = "0.2.31")
 # Register hermetic LLVM by default for Linux. The remote_macos_llvm config
 # opts into the macOS cross-toolchains.
 # https://github.com/hermeticbuild/hermetic-llvm
-bazel_dep(name = "llvm", version = "0.8.27")
+bazel_dep(name = "llvm", version = "0.8.28")
 
 # Materialize the resource directory for the Swift compiler's Clang importer.
 bazel_dep(name = "bazel_lib", version = "3.9.0")
