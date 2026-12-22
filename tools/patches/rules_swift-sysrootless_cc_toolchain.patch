@@ -1,8 +1,8 @@
 diff --git a/swift/toolchains/swift_toolchain.bzl b/swift/toolchains/swift_toolchain.bzl
-index 071b2781..df0a7efa 100644
+index d171bcb..6b0c314 100644
 --- a/swift/toolchains/swift_toolchain.bzl
 +++ b/swift/toolchains/swift_toolchain.bzl
-@@ -486,8 +486,15 @@ def _swift_unix_linkopts_cc_info(
+@@ -526,8 +526,15 @@ def _swift_unix_linkopts_cc_info(
          "-l_CFXMLInterface",
          "-l_FoundationCShims",
          "-l_FoundationCollections",
@@ -20,23 +20,27 @@ index 071b2781..df0a7efa 100644
          "-Wl,--pop-state",
      ]
  
-@@ -644,6 +651,35 @@ def _android_target_system_name(ctx, cc_toolchain):
+@@ -705,6 +712,39 @@ def _android_target_system_name(ctx, cc_toolchain):
  
      fail("Android CC toolchain compiler arguments do not contain a `--target=` argument")
  
 +def _explicit_system_include_dirs(c_compile_args):
-+    """Returns the `-isystem` directories of a toolchain without a real sysroot.
++    """Returns the system header directories of a toolchain without a real sysroot.
 +
 +    Sysroot-less toolchains such as hermetic-llvm pass `-nostdlibinc` and list
-+    their libc and kernel headers with `-isystem` instead.
++    their libc and kernel headers with `-isystem` (musl) or
++    `-Xclang -internal-externc-isystem -Xclang` (glibc) instead.
 +    """
 +    if "-nostdlibinc" not in c_compile_args:
 +        return []
-+    return [
-+        c_compile_args[index + 1]
-+        for index, arg in enumerate(c_compile_args[:-1])
-+        if arg == "-isystem"
-+    ]
++    include_dirs = []
++    for index, arg in enumerate(c_compile_args):
++        if arg == "-isystem":
++            include_dirs.append(c_compile_args[index + 1])
++        elif arg == "-internal-externc-isystem":
++            # The directory follows another `-Xclang`.
++            include_dirs.append(c_compile_args[index + 2])
++    return include_dirs
 +
 +def _sdkroot_from_explicit_libc_headers(c_compile_args):
 +    """Returns an SDK root that exposes a sysroot-less toolchain's libc headers.
@@ -56,7 +60,7 @@ index 071b2781..df0a7efa 100644
  def _resolve_sdkroot(ctx, cc_toolchain):
      """Returns the SDK root (sysroot) for `-sdk`.
  
-@@ -666,8 +702,12 @@ def _resolve_sdkroot(ctx, cc_toolchain):
+@@ -727,8 +767,12 @@ def _resolve_sdkroot(ctx, cc_toolchain):
  
      # Rules based toolchains don't set the sysroot field so we have to find
      # it in the arguments instead.
@@ -70,7 +74,7 @@ index 071b2781..df0a7efa 100644
          if arg.startswith(sysroot_arg_prefix):
              return arg[len(sysroot_arg_prefix):]
      return None
-@@ -760,9 +800,12 @@ def _swift_toolchain_impl(ctx):
+@@ -827,9 +871,12 @@ def _swift_toolchain_impl(ctx):
  
      swiftcopts = []
  
