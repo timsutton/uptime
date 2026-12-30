@@ -19,10 +19,6 @@ build --disk_cache=~/.cache/bazel/disk
 
 common --repo_env=DO_NOT_TRACK=1
 
-# rules_graalvm needs this for now for native_image:
-# "Pass an executable or tools argument to ctx.actions.run or ctx.actions.run_shell instead of calling ctx.resolve_tools"
-build --noincompatible_disallow_ctx_resolve_tools
-
 # Require explicit Python package initializers in every module. rules_python's
 # explicit_init_py module setting covers only the module that sets it, so
 # dependencies such as rules_android would otherwise warn on every analysis.

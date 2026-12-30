@@ -68,19 +68,19 @@ bazel_dep(name = "rules_android", version = "0.8.3")
 android_sdk_repository_extension = use_extension("@rules_android//rules/android_sdk_repository:rule.bzl", "android_sdk_repository_extension")
 use_repo(android_sdk_repository_extension, "androidsdk")
 
-bazel_dep(name = "rules_graalvm", version = "0.11.1")
+bazel_dep(name = "rules_graalvm", version = "0.12.0")
 
-# rules_graalvm hasn't yet published 0.11.2 to BCR
+# native_image's cc_toolchain_flags, which hermetic-llvm needs, was merged after 0.12.0.
+# https://github.com/sgammon/rules_graalvm/pull/616
 archive_override(
     module_name = "rules_graalvm",
-    integrity = "sha256-JweZfVu+CFIYM0Q78qJpUbyj+uBbb/l8983xDK0/vCA=",
-    patch_strip = 1,
-    patches = [
-        "//tools/patches:rules_graalvm-java_info.patch",
-    ],
-    strip_prefix = "rules_graalvm-7c53c1a1ddf82fd775be2fc62d22783ec2ba4326",
-    urls = ["https://github.com/sgammon/rules_graalvm/archive/7c53c1a1ddf82fd775be2fc62d22783ec2ba4326.tar.gz"],
+    integrity = "sha256-FaIpUFs21i0TnWdM5+NjTXcFhMHSvXX/N9XX/KaWxWs=",
+    strip_prefix = "rules_graalvm-0766a0511ddd469a236b8d4f03451affcf33de62",
+    urls = ["https://github.com/sgammon/rules_graalvm/archive/0766a0511ddd469a236b8d4f03451affcf33de62.tar.gz"],
 )
+
+# native_image links zlib, which hermetic-llvm's sysroot doesn't have.
+bazel_dep(name = "zlib", version = "1.3.1.bcr.5")
 
 gvm = use_extension("@rules_graalvm//:extensions.bzl", "graalvm")
 
@@ -89,7 +89,7 @@ gvm.graalvm(
     name = "graalvm",
     distribution = "ce",  # `oracle`, `ce`, or `community`
     java_version = "22",  # `17`, `20`, `21`, or `22` as supported by the version provided
-    version = "24.0.1",  # gvm sdk version format like `24.x.x` also supported
+    version = "22.0.1",  # the JDK release; `24.0.1`, its SDK version, now means JDK 24
 )
 use_repo(gvm, "graalvm")
 
