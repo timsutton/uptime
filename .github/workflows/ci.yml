@@ -91,9 +91,6 @@ jobs:
           oauth-client-id: ${{ secrets.TS_OAUTH_CLIENT_ID }}
           oauth-secret: ${{ secrets.TS_OAUTH_SECRET }}
           tags: tag:ci
-          # The cluster is behind a subnet router, whose routes Linux clients
-          # ignore by default.
-          args: --accept-routes
       - name: Check that the cluster is reachable
         run: |
           for host in buildbarn.k8s.sutton.computer buildbarn-portal.k8s.sutton.computer; do
