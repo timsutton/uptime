@@ -551,26 +551,29 @@
     },
     "@@rules_graalvm+//:extensions.bzl%graalvm": {
       "general": {
-        "bzlTransitiveDigest": "isS/F2dBQhVFzoEsv1frxxiomPJpwc/wMnQlIOzxHzA=",
-        "usagesDigest": "gJ79VPpwv84ufz4N0pJMATKhOZOAZQglQwT32GnHIhU=",
+        "bzlTransitiveDigest": "Ldnfob564pfswZS8ciEcVuF17bD64l2xN7+sZEmrwWA=",
+        "usagesDigest": "vCTkqJ3qZVlojWqRTqjg6WwYX4J49pbUuW4o4NE3vx8=",
         "recordedInputs": [
-          "REPO_MAPPING:rules_graalvm+,bazel_skylib bazel_skylib+"
+          "REPO_MAPPING:bazel_features+,bazel_features_globals bazel_features++version_extension+bazel_features_globals",
+          "REPO_MAPPING:bazel_features+,bazel_features_version bazel_features++version_extension+bazel_features_version",
+          "REPO_MAPPING:rules_graalvm+,bazel_features bazel_features+",
+          "REPO_MAPPING:rules_graalvm+,bazel_skylib bazel_skylib+",
+          "REPO_MAPPING:rules_graalvm+,bazel_tools bazel_tools"
         ],
         "generatedRepoSpecs": {
           "graalvm_toolchains": {
             "repoRuleId": "@@rules_graalvm+//internal:graalvm_bindist.bzl%_toolchain_config",
             "attributes": {
-              "build_file": "\nalias(\n    name = \"toolchain_gvm\",\n    actual = \"gvm\",\n    visibility = [\"//visibility:public\"],\n)\ntoolchain(\n    name = \"gvm\",\n    exec_compatible_with = [\n        \n    ],\n    target_compatible_with = [\n        \n    ],\n    toolchain = \"@graalvm//:gvm\",\n    toolchain_type = \"@rules_graalvm//graalvm/toolchain\",\n    visibility = [\"//visibility:public\"],\n)\n\nconfig_setting(\n    name = \"prefix_version_setting\",\n    values = {\"java_runtime_version\": \"graalvm_22\"},\n    visibility = [\"//visibility:private\"],\n)\ntoolchain(\n    name = \"toolchain\",\n    target_compatible_with = [],\n    target_settings = [\":prefix_version_setting\"],\n    toolchain_type = \"@bazel_tools//tools/jdk:runtime_toolchain_type\",\n    toolchain = \"@graalvm//:jdk\",\n    visibility = [\"//visibility:public\"],\n)\n\ntoolchain(\n    name = \"bootstrap_runtime_toolchain\",\n    # These constraints are not required for correctness, but prevent fetches of remote JDK for\n    # different architectures. As every Java compilation toolchain depends on a bootstrap runtime in\n    # the same configuration, this constraint will not result in toolchain resolution failures.\n    exec_compatible_with = [],\n    target_settings = [\":prefix_version_setting\"],\n    toolchain_type = \"@bazel_tools//tools/jdk:bootstrap_runtime_toolchain_type\",\n    toolchain = \"@graalvm//:jdk\",\n    visibility = [\"//visibility:public\"],\n)\n\n"
+              "sdk_repo": "graalvm",
+              "java_version": "22"
             }
           },
           "graalvm": {
             "repoRuleId": "@@rules_graalvm+//internal:graalvm_bindist.bzl%_graalvm_bindist_repository",
             "attributes": {
-              "version": "24.0.1",
+              "version": "22.0.1",
               "java_version": "22",
               "distribution": "ce",
-              "components": [],
-              "setup_actions": [],
               "enable_toolchain": true,
               "toolchain_config": "graalvm_toolchains"
             }
