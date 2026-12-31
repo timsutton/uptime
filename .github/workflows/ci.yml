@@ -93,8 +93,6 @@ jobs:
         run: |
           echo 'build --config=ci' >>~/.bazelrc
           echo 'startup --noexperimental_remote_repo_contents_cache' >>~/.bazelrc
-      - name: Execute an uncached build remotely
-        run: bazel build --config=remote_linux --noremote_accept_cached //src/c:uptime
       - name: Build
         env:
           # Skip the Android app, rather than upload the runner's Android SDK.
