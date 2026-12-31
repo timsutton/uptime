@@ -71,3 +71,33 @@ jobs:
     with:
       runner: ${{ matrix.runner }}
     secrets: inherit
+
+  # Build on the homelab Buildbarn cluster's Linux workers, reached over Tailscale.
+  RemoteLinux:
+    name: Remote execution (Linux)
+    needs: changes
+    # Secrets are unavailable to pull requests from forks.
+    if: >-
+      needs.changes.outputs.markdown_only != 'true' && (github.event_name != 'pull_request' || github.event.pull_request.head.repo.full_name == github.repository)
+    runs-on: ubuntu-26.04
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@v7
+      - name: Connect to Tailscale
+        uses: tailscale/github-action@v4
+        with:
+          oauth-client-id: ${{ secrets.TS_OAUTH_CLIENT_ID }}
+          oauth-secret: ${{ secrets.TS_OAUTH_SECRET }}
+          tags: tag:ci
+      - name: Configure Bazel for CI
+        run: |
+          echo 'build --config=ci' >>~/.bazelrc
+          echo 'startup --noexperimental_remote_repo_contents_cache' >>~/.bazelrc
+      - name: Build
+        env:
+          # Skip the Android app, rather than upload the runner's Android SDK.
+          ANDROID_HOME: ''
+        # TODO: Ruby's bundle install doesn't work on the Linux workers yet.
+        run: bazel build --config=remote_linux --keep_going -- //src/... -//src/rb/...
+      - name: Run a remotely built binary
+        run: bazel run --config=remote_linux //src/c:uptime
