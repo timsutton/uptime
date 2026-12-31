@@ -97,8 +97,7 @@ jobs:
         env:
           # Skip the Android app, rather than upload the runner's Android SDK.
           ANDROID_HOME: ''
-        # TODO: Ruby's bundle install and Kotlin's native-image don't build on
-        # the Linux workers yet.
-        run: bazel build --config=remote_linux --keep_going -- //src/... -//src/rb/... -//src/kt/...
+        # TODO: Ruby's bundle install doesn't work on the Linux workers yet.
+        run: bazel build --config=remote_linux --keep_going -- //src/... -//src/rb/...
       - name: Run a remotely built binary
         run: bazel run --config=remote_linux //src/c:uptime
