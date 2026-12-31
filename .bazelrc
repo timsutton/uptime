@@ -19,6 +19,10 @@ build --disk_cache=~/.cache/bazel/disk
 
 common --repo_env=DO_NOT_TRACK=1
 
+# Download protoc, which rules_android's tools need, rather than compile it and
+# Abseil from source.
+build --@protobuf//bazel/toolchains:prefer_prebuilt_protoc
+
 # Require explicit Python package initializers in every module. rules_python's
 # explicit_init_py module setting covers only the module that sets it, so
 # dependencies such as rules_android would otherwise warn on every analysis.
