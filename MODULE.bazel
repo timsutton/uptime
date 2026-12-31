@@ -65,6 +65,9 @@ register_toolchains("//:kotlin_2_4_toolchain")
 
 bazel_dep(name = "rules_android", version = "0.8.3")
 
+# Only for the prefer_prebuilt_protoc flag in .bazelrc.
+bazel_dep(name = "protobuf", version = "33.4")
+
 android_sdk_repository_extension = use_extension("@rules_android//rules/android_sdk_repository:rule.bzl", "android_sdk_repository_extension")
 use_repo(android_sdk_repository_extension, "androidsdk")
 
